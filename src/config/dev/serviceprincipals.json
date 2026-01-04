@@ -1,0 +1,50 @@
+{
+    "serviceaccounts": [
+        {
+            "serviceprincipal": {
+                "name": "adf-data-dev2-scus-001",
+                "resource-permissions": {
+                    "clusters": "CAN_MANAGE",
+                    "jobs": "CAN_MANAGE",
+                    "pipelines": "CAN_MANAGE",
+                    "cluster-policies": "CAN_USE",
+                    "notebooks": "CAN_MANAGE",
+                    "alerts": "CAN_MANAGE",
+                    "warehouses": "CAN_USE",
+                    "repos": "CAN_MANAGE",
+                    "instance-pools": "CAN_ATTACH_TO",
+                    "directories": "CAN_MANAGE"
+                },
+                "grants": {
+                    "catalogs": [
+                        {
+                            "name": "silver",
+                            "grants": [
+                                "MANAGE"
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "serviceprincipal": {
+                "name": "azure-bods-edp-conn-dev-001",
+                "resource-permissions": {
+                    "warehouses": "CAN_USE",
+                    "instance-pools": "CAN_ATTACH_TO"
+                },
+                "grants": {
+                    "catalogs": [
+                        {
+                            "name": "silver",
+                            "grants": [
+                                "READONLY"
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

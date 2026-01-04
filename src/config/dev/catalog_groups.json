@@ -1,0 +1,73 @@
+{
+    "catalogs":[
+        {
+            "name": "bronze",
+            "schemas": "ALL"     
+        },
+        {
+            "name": "silver",
+            "schemas": "ALL"   
+        },
+        {
+            "name": "gold",
+            "schemas": "ALL" 
+        },
+        {
+            "name": "raw",
+            "schemas": "ALL" 
+        },
+        {
+            "name": "migration_silver",
+            "schemas": "ALL" 
+        },
+        {
+            "name": "idf",
+            "schemas": "ALL" 
+        }
+    ],
+    "grants": [
+                "MANAGE",
+                "ALLPRIVILEGES",
+                "READWRITE",
+                "READONLY"
+    ],
+    "grant-privileges": [
+        {
+            "name": "MANAGE",
+            "type": [
+                "ALL_PRIVILEGES",
+                "MANAGE"
+            ]
+        },
+        {
+            "name": "ALLPRIVILEGES",
+            "type": [
+                "ALL_PRIVILEGES"
+            ]
+        },
+        {
+            "name": "READWRITE",
+            "type": [
+                "USE_SCHEMA",
+                "SELECT",
+                "CREATE_TABLE",
+                "CREATE_MATERIALIZED_VIEW",
+                "WRITE_VOLUME",
+                "READ_VOLUME",
+                "CREATE_FUNCTION",
+                "REFRESH",
+                "EXECUTE",
+                "MODIFY"
+            ]
+        },
+        {
+            "name": "READONLY",
+            "type": [
+                "USE_SCHEMA",
+                "SELECT",
+                "READ_VOLUME",
+                "APPLY_TAG"
+            ]
+        }
+    ]
+}

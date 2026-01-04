@@ -1,0 +1,27 @@
+[project]
+name = "Databricks-Platform-Automation"
+version = "0.1.0"
+description = "Automating Databricks Platform operations using PythonSDK from Databricks"
+authors = [
+    {name = "Sujeeth Irukumati"}
+]
+license = {text = "MIT"}
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "databricks-sdk",
+    "pytest (==8.3.4)",
+    "logger (>=1.4,<2.0)",
+    "dotenv (>=0.9.9,<0.10.0)"
+]
+[tool.poetry]
+package-mode = false
+
+[tool.poetry.group.dev.dependencies]
+flake8 = "7.1.1"
+mypy = "1.14.1"
+black = "25.1.0"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"

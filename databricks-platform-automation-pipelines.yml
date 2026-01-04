@@ -1,0 +1,250 @@
+# Python package
+# Create and test a Python package on multiple Python versions.
+# Add steps that analyze code, save the dist with the build record, publish to a PyPI-compatible index, and more:
+# https://docs.microsoft.com/azure/devops/pipelines/languages/python
+
+parameters:
+  - name: catalog_groups
+    displayName: Deploy catalog groups
+    type: boolean
+    default: false
+  - name: resource_groups
+    displayName: Deploy Resource groups
+    type: boolean
+    default: false
+  - name: user_group
+    displayName: Execute User Groups assignment
+    type: boolean
+    default: false
+  - name: serviceprincipals
+    displayName: Execute Service Principals assignment
+    type: boolean
+    default: false
+
+trigger:
+  - none
+
+pr:
+  branches:
+    include:
+      - release_dev
+      - release_qa
+      - release_prod
+pool: BFS Self-Hosted Windows
+
+variables:
+  PYTHON_VERSION: "3.9"
+# 1. Use the specified Python version
+stages:
+  - stage: Build
+    displayName: build stage generating dynamic variables
+    jobs:
+      - job: BuildVariables
+        variables:
+          spArg: ""
+          cmdArgs: ""
+          cArg: ""
+          rArg: ""
+          userArg: ""
+        steps:
+          - script: echo building dynamic args
+          - ${{ if eq(parameters.serviceprincipals, true )}}:
+              - script: echo service principal deployment is enabled
+              - bash: echo "##vso[task.setvariable variable=spArg]--assignsp"
+          - ${{ if eq(parameters.user_group, true )}}:
+              - script: echo user group deloyment is enabled
+              - bash: echo "##vso[task.setvariable variable=userArg]--assignuser"
+          - ${{ if eq(parameters.catalog_groups, true )}}:
+              - script: echo catalog group deployment is enabled
+              - bash: echo "##vso[task.setvariable variable=cArg]--cgroup"
+          - ${{ if eq(parameters.resource_groups, true )}}:
+              - script: echo resource group deployment is enabled
+              - bash: echo "##vso[task.setvariable variable=rArg]--rgroup"
+          - bash: |
+              echo the value of argument is $(spArg)
+              echo "##vso[task.setvariable variable=cmdArgs;isOutput=true]$(spArg) $(userArg) $(cArg) $(rArg)"
+            name: dynamic
+  - stage: DEV_Stage
+    dependsOn: Build
+    variables:
+      buildStageArgs: $[ stageDependencies.Build.BuildVariables.outputs['dynamic.cmdArgs'] ]
+    displayName: "DEV Environment"
+    condition: eq(variables['Build.sourceBranch'], 'refs/heads/release_dev')
+    jobs:
+      - job: DeployApp
+        timeoutInMinutes: 720
+        steps:
+          - powershell: |
+              Write-Host "##vso[task.setvariable variable=env]--env=DEV"
+          - checkout: self
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: "$(PYTHON_VERSION)"
+              addToPath: true
+            # 2. Install Poetry
+          - task: Powershell@2
+            inputs:
+              targetType: "inline"
+              script: |
+                (Invoke-WebRequest -Uri https://install.python-poetry.org -UseBasicParsing).Content | python -
+                Write-Host "Poetry installed successfully!"
+              # Writes an error to build summary and to log in red text
+            displayName: "Install Poetry"
+          - task: PowerShell@2
+            inputs:
+              azureSubscription: 'azure-devops-azuredataanalytics-service-connection-dev-002'
+              targetType: "inline"
+              script: |
+                # Discover the true location of poetry.exe, via $env:LOCALAPPDATA
+                echo $(buildStageArgs)
+                #$actualDir = ( Get-ChildItem $env:APPDATA -Recurse -Filter pypoetry -ErrorAction Ignore).FullName[-1] | Split-Path
+                $poetryDir = ";$env:APPDATA\Python\Scripts"
+                Write-Host $poetryDir
+                $env:Path += ";$poetryDir"
+                Write-Host "Added poetry path to environment Path variable"
+                poetry --version
+                #disable creating virtual environment
+                poetry config virtualenvs.create false
+                #install the dependencies
+                Write-Host "Install Project dependencies"
+                poetry install
+                #install black
+                Write-Host "Install Black"
+                poetry run black . --check
+                #install flake
+                Write-Host "Install Flake8"
+                poetry run flake8 .
+                #Run the program
+                Write-Host "Running the project with arguments $(buildStageArgs) in $(env)"
+                poetry run python .\src\main.py $(env) $(buildStageArgs)
+            displayName: "poetry commands task"
+  - stage: QA_Stage
+    dependsOn: Build
+    variables:
+      buildStageArgs: $[ stageDependencies.Build.BuildVariables.outputs['dynamic.cmdArgs'] ]
+    displayName: "QA Environment"
+    condition: eq(variables['Build.sourceBranch'], 'refs/heads/release_qa')
+    jobs:
+      - job: DeployApp
+        timeoutInMinutes: 720
+        steps:
+          - powershell: |
+              Write-Host "##vso[task.setvariable variable=env]--env=QA"
+          - checkout: self
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: "$(PYTHON_VERSION)"
+              addToPath: true
+          - task: Powershell@2
+            displayName: "Build dynamic CLI args"
+            name: PrepArgs
+            inputs:
+              targetType: "inline"
+              script: |
+                $args = @()
+                if ({{ parameters.catalog_groups }}){
+                  $args += "--cgroup"
+                }
+                if({{ parameters.resource_groups }}){
+                  $args += "--rgroup"
+                }
+                if ({{ parameters.user_groups}){
+                  $args += "--assignuser"
+                }
+                if ({{ parameters.serviceprincipals }}) {
+                  $args += "--assignsp"
+                }
+                Write-Host $args
+                Write-Host "##vso[task.setvariable variable=dynamicArgs]$args"
+            # 2. Install Poetry
+          - task: Powershell@2
+            inputs:
+              azureSubscription: 'azure-devops-azuredataanalytics-service-connection-qa-001'
+              targetType: "inline"
+              script: |
+                (Invoke-WebRequest -Uri https://install.python-poetry.org -UseBasicParsing).Content | python -
+                Write-Host "Poetry installed successfully!"
+              # Writes an error to build summary and to log in red text
+            displayName: "Install Poetry"
+          - task: PowerShell@2
+            inputs:
+              targetType: "inline"
+              script: |
+                # Discover the true location of poetry.exe, via $env:LOCALAPPDATA
+                #$actualDir = ( Get-ChildItem $env:APPDATA -Recurse -Filter pypoetry -ErrorAction Ignore).FullName[-1] | Split-Path
+                $poetryDir = ";$env:APPDATA\Python\Scripts"
+                Write-Host $poetryDir
+                $env:Path += ";$poetryDir"
+                Write-Host "Added poetry path to environment Path variable"
+                poetry --version
+                #disable creating virtual environment
+                poetry config virtualenvs.create false
+                #install the dependencies
+                Write-Host "Install Project dependencies"
+                poetry install
+                #install black
+                Write-Host "Install Black"
+                poetry run black . --check
+                #install flake
+                Write-Host "Install Flake8"
+                poetry run flake8 .
+                #Run the program
+                Write-Host "Build the project"
+                poetry build
+                Write-Host "Running the project with arguments $(buildStageArgs) in $(env)"
+                poetry run python .\src\main.py $(env) $(buildStageArgs)
+            displayName: "poetry commands task"
+  - stage: Prod_Stage
+    dependsOn: Build
+    variables:
+      buildStageArgs: $[ stageDependencies.Build.BuildVariables.outputs['dynamic.cmdArgs'] ]
+    displayName: "PROD Environment"
+    condition: eq(variables['Build.sourceBranch'], 'refs/heads/release_prod')
+    jobs:
+      - job: DeployApp
+        timeoutInMinutes: 720
+        steps:
+          - powershell: |
+              Write-Host "##vso[task.setvariable variable=env]--env=PRD"
+          - checkout: self
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: "$(PYTHON_VERSION)"
+              addToPath: true
+            # 2. Install Poetry
+          - task: Powershell@2
+            inputs:
+              targetType: "inline"
+              script: |
+                (Invoke-WebRequest -Uri https://install.python-poetry.org -UseBasicParsing).Content | python -
+                Write-Host "Poetry installed successfully!"
+              # Writes an error to build summary and to log in red text
+            displayName: "Install Poetry"
+          - task: PowerShell@2
+            inputs:
+              azureSubscription: 'azure-devops-azuredataanalytics-service-connection-prd-001'
+              targetType: "inline"
+              script: |
+                # Discover the true location of poetry.exe, via $env:LOCALAPPDATA
+                #$actualDir = ( Get-ChildItem $env:APPDATA -Recurse -Filter pypoetry -ErrorAction Ignore).FullName[-1] | Split-Path
+                $poetryDir = ";$env:APPDATA\Python\Scripts"
+                Write-Host $poetryDir
+                $env:Path += ";$poetryDir"
+                Write-Host "Added poetry path to environment Path variable"
+                poetry --version
+                #disable creating virtual environment
+                poetry config virtualenvs.create false
+                #install the dependencies
+                Write-Host "Install Project dependencies"
+                poetry install
+                #install black
+                Write-Host "Install Black"
+                poetry run black . --check
+                #install flake
+                Write-Host "Install Flake8"
+                poetry run flake8 .
+                #Run the program
+                Write-Host "Running the project with arguments $(buildStageArgs) in $(env)"
+                poetry run python .\src\main.py $(env) $(buildStageArgs)               
+            displayName: "poetry commands task"
+            

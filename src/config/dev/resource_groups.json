@@ -1,0 +1,114 @@
+{
+    "groups": [
+        {
+            "resource": {
+                "name":"clusters",
+                "permissions": [
+                    "CAN_MANAGE",
+                    "CAN_ATTACH_TO",
+                    "CAN_RESTART"
+                ]
+            }
+        },
+        {
+            "resource": {
+                "name":"jobs",
+                "permissions": [
+                    "CAN_MANAGE",
+                    "CAN_VIEW",
+                    "CAN_MANAGE_RUN"
+                ]
+            }
+        },
+        {
+            "resource": {
+                "name":"cluster-policies",
+                "permissions": [
+                    "CAN_USE"
+                ]
+            }
+        },
+        {
+            "resource": {
+                "name":"notebooks",
+                "permissions": [
+                   "CAN_MANAGE" ,
+                    "CAN_RUN",
+                    "CAN_EDIT",
+                    "CAN_READ"
+                ]
+            }
+        },
+        {
+            "resource": {
+                "name":"pipelines",
+                "permissions": [
+                    "CAN_MANAGE",
+                    "CAN_RUN",
+                    "CAN_VIEW"
+                ]
+            }
+        },
+        {
+            "resource": {
+                "name":"instance-pools",
+                "permissions": [
+                    "CAN_MANAGE",
+                    "CAN_ATTACH_TO"
+                ]
+            }
+        },
+        {
+            "resource": {
+                "name":"warehouses",
+                "permissions": [
+                    "CAN_MANAGE",
+                    "CAN_USE",
+                    "CAN_VIEW",
+                    "CAN_MONITOR"
+                ]
+            }
+        },
+        {
+            "resource": {
+                "name":"alerts",
+                "permissions": [
+                    "CAN_MANAGE",
+                    "CAN_RUN"
+                ]
+            }
+        },
+        {
+            "resource": {
+                "name":"repos",
+                "permissions": [
+                    "CAN_MANAGE",
+                    "CAN_VIEW"
+                ]
+            }
+        },
+        {
+            "resource": {
+                "name":"dashboards",
+                "permissions": [
+                    "CAN_MANAGE",
+                    "CAN_EDIT",
+                    "CAN_VIEW",
+                    "CAN_RUN"
+                ]
+            }
+        },
+        {
+            "resource": {
+                "name":"directories",
+                "permissions": [
+                   "CAN_MANAGE",
+                    "CAN_RUN",
+                    "CAN_EDIT",
+                    "CAN_READ"
+                ]
+            }
+
+        }
+    ]
+}

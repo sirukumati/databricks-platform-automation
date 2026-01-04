@@ -1,0 +1,282 @@
+{
+    "users": [
+        {
+            "group": {
+                "name": "Azure-Databricks-Nonprod-Developer",
+                "resource-permissions": {
+                    "clusters": "CAN_RESTART",
+                    "jobs": "CAN_MANAGE_RUN",
+                    "pipelines": "CAN_MANAGE",
+                    "cluster-policies": "CAN_USE",
+                    "notebooks": "CAN_MANAGE",
+                    "alerts": "CAN_MANAGE",
+                    "warehouses": "CAN_USE",
+                    "repos": "CAN_MANAGE",
+                    "instance-pools": "CAN_ATTACH_TO",
+                    "directories": "CAN_EDIT"
+                },
+                "grants": {
+                    "catalogs": [
+                        {
+                            "name": "bronze",
+                            "schemas": "ALL",
+                            "grants": [
+                                "READWRITE"
+                            ]
+                        },
+                        {
+                            "name": "silver",
+                            "schemas": "ALL",
+                            "grants": [
+                                "READWRITE"
+                            ]
+                        },
+                        {
+                            "name": "gold",
+                            "schemas": "ALL",
+                            "grants": [
+                                "READWRITE"
+                            ]
+                        },
+                        {
+                            "name": "raw",
+                            "schemas": "ALL",
+                            "grants": [
+                                "READWRITE"
+                            ]
+                        },
+                        {
+                            "name": "idf",
+                            "schemas": "ALL",
+                            "grants": [
+                                "READWRITE"
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "group": {
+                "name": "Azure-Databricks-Nonprod-LeadDeveloper",
+                "resource-permissions": {
+                    "clusters": "CAN_RESTART",
+                    "jobs": "CAN_MANAGE",
+                    "pipelines": "CAN_MANAGE",
+                    "cluster-policies": "CAN_USE",
+                    "notebooks": "CAN_MANAGE",
+                    "alerts": "CAN_MANAGE",
+                    "warehouses": "CAN_USE",
+                    "repos": "CAN_MANAGE",
+                    "instance-pools": "CAN_ATTACH_TO",
+                    "directories": "CAN_MANAGE"
+                },
+                "grants": {
+                    "catalogs": [
+                       {
+                            "name": "bronze",
+                            "schemas": "ALL",
+                            "grants": [
+                                "MANAGE"
+                            ]
+                        },
+                        {
+                            "name": "silver",
+                            "schemas": "ALL",
+                            "grants": [
+                                "MANAGE"
+                            ]
+                        },
+                        {
+                            "name": "gold",
+                            "schemas": "ALL",
+                            "grants": [
+                                "MANAGE"
+                            ]
+                        },
+                        {
+                            "name": "raw",
+                            "schemas": "ALL",
+                            "grants": [
+                                "MANAGE"
+                            ]
+                        },
+                        {
+                            "name": "idf",
+                            "schemas": "ALL",
+                            "grants": [
+                                "READWRITE"
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "group": {
+                "name": "Azure-Databricks-Nonprod-PlatformArchitect",
+                "resource-permissions": {
+                    "clusters": "CAN_RESTART",
+                    "jobs": "CAN_MANAGE",
+                    "pipelines": "CAN_MANAGE",
+                    "cluster-policies": "CAN_USE",
+                    "notebooks": "CAN_MANAGE",
+                    "alerts": "CAN_MANAGE",
+                    "warehouses": "CAN_USE",
+                    "repos": "CAN_MANAGE",
+                    "instance-pools": "CAN_ATTACH_TO",
+                    "directories": "CAN_MANAGE"
+                },
+                "grants": {
+                    "catalogs": [
+                        {
+                            "name": "bronze",
+                            "schemas": "ALL",
+                            "grants": [
+                                "MANAGE"
+                            ]
+                        },
+                        {
+                            "name": "silver",
+                            "schemas": "ALL",
+                            "grants": [
+                                "MANAGE"
+                            ]
+                        },
+                        {
+                            "name": "gold",
+                            "schemas": "ALL",
+                            "grants": [
+                                "MANAGE"
+                            ]
+                        },
+                        {
+                            "name": "raw",
+                            "schemas": "ALL",
+                            "grants": [
+                                "MANAGE"
+                            ]
+                        },
+                        {
+                            "name": "idf",
+                            "schemas": "ALL",
+                            "grants": [
+                                "READWRITE"
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "group": {
+                "name": "Azure-Databricks-Nonprod-Tester",
+                "resource-permissions": {
+                    "cluster-policies": "CAN_USE",
+                    "warehouses": "CAN_USE",
+                    "instance-pools": "CAN_ATTACH_TO"
+                },
+                "grants": {
+                    "catalogs": [
+                        {
+                            "name": "bronze",
+                            "schemas": "ALL",
+                            "grants": [
+                                "READONLY"
+                            ]
+                        },
+                        {
+                            "name": "silver",
+                            "schemas": "ALL",
+                            "grants": [
+                                "READONLY"
+                            ]
+                        },
+                        {
+                            "name": "gold",
+                            "schemas": "ALL",
+                            "grants": [
+                                "READONLY"
+                            ]
+                        },
+                        {
+                            "name": "raw",
+                            "schemas": "ALL",
+                            "grants": [
+                                "READONLY"
+                            ]
+                        },
+                        {
+                            "name": "migration_silver",
+                            "schemas": "ALL",
+                            "grants": [
+                                "READONLY"
+                            ]
+                        },
+                        {
+                            "name": "idf",
+                            "schemas": "ALL",
+                            "grants": [
+                                "READONLY"
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "group": {
+                "name": "Azure-Databricks-NonProd-RAAnalyst",
+                "resource-permissions": {
+                    "cluster-policies": "CAN_USE",
+                    "instance-pools": "CAN_ATTACH_TO",
+                    "clusters": "CAN_ATTACH_TO"
+                },
+                "grants": {
+                    "catalogs": [
+                        {
+                            "name": "silver",
+                            "schemas": "ALL",
+                            "grants": [
+                                "READONLY"
+                            ]
+                        },
+                        {
+                            "name": "gold",
+                            "schemas": "ALL",
+                            "grants": [
+                                "READONLY"
+                            ]
+                        }
+                    ]
+                }
+            }
+        },
+        {
+            "group": {
+                "name": "Azure-Databricks-Nonprod-Tester",
+                "resource-permissions": {
+                    "cluster-policies": "CAN_USE",
+                    "warehouses": "CAN_USE",
+                    "instance-pools": "CAN_ATTACH_TO"
+                },
+                "grants": {
+                    "catalogs": [
+                        {
+                            "name": "bronze",
+                            "grants": [
+                                "READONLY"
+                            ]
+                        },
+                        {
+                            "name": "silver",
+                            "grants": [
+                                "READONLY"
+                            ]
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}
